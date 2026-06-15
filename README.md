@@ -6,7 +6,6 @@
 ![React](https://img.shields.io/badge/React-18-blue?logo=react)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore-orange?logo=firebase)
 ![Vite](https://img.shields.io/badge/Vite-5-purple?logo=vite)
-![License](https://img.shields.io/badge/license-MIT-green)
 
 ---
 
@@ -202,10 +201,6 @@ users/
 
 ## 📧 Support
 
-For questions or issues, open a [GitHub Issue](https://github.com/your-username/fintrack/issues) or email support.
+For questions or issues, just mail me.
 
 ---
-
-## 📝 License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
