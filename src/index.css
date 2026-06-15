@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  
+  /* Dark mode (default) */
+  :root {
+    --bg-base: #0f1117;
+    --bg-card: #161b27;
+    --bg-surface: #1e2535;
+    --bg-hover: #252d3d;
+    --text-primary: #f0f4ff;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --border: #2a3448;
+
+    /* legacy names for compatibility */
+    --bg-primary: var(--bg-base);
+    --bg-secondary: var(--bg-card);
+    --bg-tertiary: var(--bg-surface);
+    --border-color: var(--border);
+    --text-tertiary: var(--text-muted);
+  }
+
+  /* Light mode */
+  [data-theme="light"], :root.light {
+    --bg-base: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-surface: #f8fafc;
+    --bg-hover: #f1f5f9;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+
+    --bg-primary: var(--bg-base);
+    --bg-secondary: var(--bg-card);
+    --bg-tertiary: var(--bg-surface);
+    --border-color: var(--border);
+    --text-tertiary: var(--text-muted);
+  }
+
+  body { 
+    background: var(--bg-primary); 
+    color: var(--text-primary); 
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+  }
+  html { overflow-x: hidden; }
+  
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+}
+
+@layer utilities {
+  .card { 
+    @apply border rounded-2xl p-5 transition-colors;
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+  }
+  .card-sm { 
+    @apply border rounded-xl p-4 transition-colors;
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+  }
+  .input-field { 
+    @apply rounded-xl px-3 py-2.5 text-sm w-full outline-none transition-all border;
+    background: var(--bg-tertiary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+    min-height: 44px;
+  }
+  .input-field:focus {
+    @apply border-blue-500;
+    background: var(--bg-secondary);
+  }
+  .input-field::placeholder {
+    color: var(--text-tertiary);
+  }
+  
+  .label { 
+    @apply text-xs font-semibold mb-1.5 block;
+    color: var(--text-secondary);
+  }
+  
+  .btn-primary { 
+    @apply font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-2 transition-all hover:-translate-y-0.5 active:translate-y-0 cursor-pointer border-none;
+    @apply bg-blue-500 hover:bg-blue-600 text-white;
+  }
+  
+  .btn-secondary { 
+    @apply font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-2 transition-all cursor-pointer border;
+    background: var(--bg-tertiary);
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+  }
+  .btn-secondary:hover {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+  }
+  
+  .badge-active { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400; }
+  .badge-overdue { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/15 text-red-400; }
+  .badge-completed { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-500/15 text-slate-400; }
+  .badge-pending { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400; }
+  
+  .page-fade { animation: fadeUp 0.35s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  
+  .stat-card { 
+    @apply rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br border;
+    background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+    border-color: var(--border-color);
+  }
+  
+  .nav-item { 
+    @apply flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium cursor-pointer transition-all mx-2;
+    color: var(--text-secondary);
+  }
+  .nav-item:hover {
+    @apply bg-opacity-50;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+  .nav-item.active { 
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+    font-weight: 700;
+  }
+  [data-theme="light"] .nav-item.active,
+  :root.light .nav-item.active {
+    background: rgba(59, 130, 246, 0.12);
+    color: #1d4ed8;
+  }
+  
+  .form-grid { @apply grid grid-cols-2 gap-3.5; }
+  
+  .table-header { 
+    @apply px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-wider whitespace-nowrap border-b transition-colors;
+    background: var(--bg-tertiary);
+    color: var(--text-tertiary);
+    border-color: var(--border-color);
+  }
+  
+  .table-cell { 
+    @apply px-3.5 py-3 border-b text-sm whitespace-nowrap transition-colors;
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+  }
+
+  /* ── Text color utilities (bypass Tailwind's opacity wrapper on CSS vars) ── */
+  /* Use these instead of text-[var(--text-primary)] etc. to get correct colors */
+  .text-primary   { color: var(--text-primary)   !important; }
+  .text-secondary { color: var(--text-secondary) !important; }
+  .text-muted     { color: var(--text-muted)     !important; }
+}
+
+/* Mobile notification sheet animation */
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.animate-slideUp { animation: slideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+
+/* Help panel slide-in from right */
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+.animate-slideInRight { animation: slideInRight 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+
+/* Mobile-only elements — reliably hidden on desktop regardless of Tailwind JIT */
+.mobile-only { display: flex !important; }
+@media (min-width: 640px) {
+  .mobile-only { display: none !important; }
+}

@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper: is admin ────────────────────────────────────────
+    function isAdmin() {
+      return request.auth != null &&
+             request.auth.token.email == "dvsnss2005@gmail.com";
+    }
+
+    // ── Helper: is authenticated ─────────────────────────────────
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // ── Helper: user owns this record ────────────────────────────
+    function isOwner(uid) {
+      return isAuth() && request.auth.uid == uid;
+    }
+
+    // ── User profiles ────────────────────────────────────────────
+    match /users/{uid}/profile/{doc} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // ── Borrowers + sub-collections ──────────────────────────────
+    match /users/{uid}/borrowers/{borrowerId} {
+      allow read, write: if isOwner(uid);
+
+      match /payments/{paymentId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /penalties/{penaltyId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /notifications/{notifId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // ── Support Tickets ──────────────────────────────────────────
+    // Any authenticated user can CREATE a ticket
+    // Only admin can READ, UPDATE, DELETE tickets
+    match /supportTickets/{ticketId} {
+      allow create: if isAuth();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ── Deny everything else ─────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

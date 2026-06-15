@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // ─── USER DATA ISOLATION FOR STORAGE ──────────────────────────────
+    // Users can only access files under their UID folder
+    match /users/{userId}/{allPaths=**} {
+      allow read, write: if request.auth.uid == userId;
+    }
+    
+    // ─── DENY ALL OTHER ACCESS ────────────────────────────────────────
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
