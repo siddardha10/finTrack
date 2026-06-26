@@ -15,10 +15,16 @@ function todayStr() {
 }
 
 function diffDaysFromToday(dateStr) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const target = new Date(dateStr + 'T00:00:00');
-  return Math.round((target - today) / 86400000);
+  // Build both dates using local year/month/day components to avoid
+  // any timezone or string-parsing ambiguity (especially around midnight).
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const [ty, tm, td] = dateStr.split('-').map(Number);
+  const targetMidnight = new Date(ty, tm - 1, td);
+
+  // Use Math.floor — never round up so "today" stays 0, not 1
+  return Math.floor((targetMidnight - todayMidnight) / 86400000);
 }
 
 /**
@@ -167,8 +173,13 @@ export async function schedulePaymentNotifications(borrowers, userId) {
   for (const b of borrowers) {
     if (b.status === 'completed') continue;
 
-    const computedAmount = b.interestDueThisPeriod || b.emiAmount || calcInterestDue(b) || 0;
-    const amount = computedAmount.toLocaleString('en-IN');
+    // Use > 0 checks (not || truthy) so interestDueThisPeriod=0 doesn't
+    // block the calcInterestDue fallback, which always computes from principal.
+    const computedAmount =
+      (b.interestDueThisPeriod > 0 ? b.interestDueThisPeriod :
+       b.emiAmount             > 0 ? b.emiAmount             :
+       calcInterestDue(b));
+    const amount = (computedAmount || 0).toLocaleString('en-IN');
     const nextDue = getNextDueDate(b);
     if (!nextDue) continue;
 
@@ -179,7 +190,7 @@ export async function schedulePaymentNotifications(borrowers, userId) {
       if (alreadySentToday(key)) continue;
       await sendPushNotification({
         title: '💰 Payment Due Today — FinTrack',
-        body: `${b.name} owes ₹${amount} today`,
+        body: `${b.name} owes ₹${amount} today (${nextDue})`,
         topic: `duetoday-${b.id}-${nextDue}`,
         userId,
       });
@@ -189,7 +200,7 @@ export async function schedulePaymentNotifications(borrowers, userId) {
       if (alreadySentToday(key)) continue;
       await sendPushNotification({
         title: '⏰ Payment Due Tomorrow — FinTrack',
-        body: `${b.name} owes ₹${amount} tomorrow`,
+        body: `${b.name} owes ₹${amount} tomorrow (${nextDue})`,
         topic: `duetomorrow-${b.id}-${nextDue}`,
         userId,
       });
@@ -200,7 +211,7 @@ export async function schedulePaymentNotifications(borrowers, userId) {
       if (alreadySentToday(key)) continue;
       await sendPushNotification({
         title: '🚨 Payment Overdue — FinTrack',
-        body: `${b.name} is ${overdueDays} day${overdueDays === 1 ? '' : 's'} overdue`,
+        body: `${b.name} is ${overdueDays} day${overdueDays === 1 ? '' : 's'} overdue (due ${nextDue})`,
         topic: `overdue-${b.id}-${nextDue}`,
         userId,
       });
