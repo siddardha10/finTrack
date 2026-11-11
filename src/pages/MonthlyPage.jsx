@@ -77,13 +77,18 @@ const MonthlyPage = () => {
     });
   };
 
-  const active = borrowers.filter((b) => b.status !== "completed");
   const monthEnd = new Date(year, month + 1, 0, 23, 59, 59, 999);
 
-  const monthRows = active.flatMap((b) => {
-    const cycles = generateBillingCycles(b, monthEnd);
-    return cycles
-      .filter((c) => c.dueDate.getMonth() === month && c.dueDate.getFullYear() === year)
+  const getMonthCycles = (borrower, upToDate) =>
+    generateBillingCycles(borrower, upToDate)
+      .filter((cycle) => cycle.dueDate.getMonth() === month && cycle.dueDate.getFullYear() === year)
+      .filter((cycle) => {
+        if (borrower.status !== "completed") return true;
+        return getCycleStatus(cycle, borrower.payments || [], borrower).paid > 0;
+      });
+
+  const monthRows = borrowers.flatMap((b) => {
+    return getMonthCycles(b, monthEnd)
       .map((c) => {
         const expectedAmt = getCycleAmountDue(b, c, c.prevDue || new Date(0));
         const { paid, lateDays: storedLateDays } = getCycleStatus(c, b.payments || [], b);
@@ -107,9 +112,7 @@ const MonthlyPage = () => {
 
   // ── Collected: cap each borrower's contribution at their expected amount ──
   const collected = borrowers.reduce((total, b) => {
-    const bMonthEnd = new Date(year, month + 1, 0, 23, 59, 59, 999);
-    const bCycles = generateBillingCycles(b, bMonthEnd)
-      .filter((c) => c.dueDate.getMonth() === month && c.dueDate.getFullYear() === year);
+    const bCycles = getMonthCycles(b, monthEnd);
 
     let bCollected = 0;
     for (const cycle of bCycles) {
@@ -208,7 +211,7 @@ const MonthlyPage = () => {
                   <div className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold" style={{ background: b.color + '22', color: b.color }}>{b.name?.[0]}</div>
                   <div>
                     <div className="text-sm font-semibold text-primary">{b.name}</div>
-                    <div className="text-xs text-muted">{b.phone}</div>
+                    <div className="text-xs text-muted">{b.phone}{b.status === "completed" ? " · Completed" : ""}</div>
                   </div>
                 </div>
                 <div className="text-xs font-bold">₹{expectedAmt.toLocaleString()}</div>
@@ -220,13 +223,15 @@ const MonthlyPage = () => {
                 </div>
                 <CycleStatusBadge statusText={statusText} />
               </div>
-              <div className="mt-3 text-right">
-                <button className="btn-primary text-sm px-3 py-1" onClick={(e) => { e.stopPropagation(); openPayModal(b, c); }}>+ Pay</button>
-              </div>
+              {b.status !== "completed" && (
+                <div className="mt-3 text-right">
+                  <button className="btn-primary text-sm px-3 py-1" onClick={(e) => { e.stopPropagation(); openPayModal(b, c); }}>+ Pay</button>
+                </div>
+              )}
             </div>
           ))}
-          {active.length === 0 && <div className="text-center text-muted py-6">No borrowers</div>}
-          {active.length > 0 && monthRows.length === 0 && <div className="text-center text-muted py-6">No billing cycles this month</div>}
+          {borrowers.length === 0 && <div className="text-center text-muted py-6">No borrowers</div>}
+          {borrowers.length > 0 && monthRows.length === 0 && <div className="text-center text-muted py-6">No billing cycles this month</div>}
         </div>
 
         {/* ── Desktop table ── */}
@@ -245,7 +250,7 @@ const MonthlyPage = () => {
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold" style={{ background: b.color + '22', color: b.color }}>{b.name?.[0]}</div>
                       <div>
                         <div className="text-primary font-semibold text-xs">{b.name}</div>
-                        <div className="text-muted text-[10px]">{b.phone}</div>
+                        <div className="text-muted text-[10px]">{b.phone}{b.status === "completed" ? " · Completed" : ""}</div>
                       </div>
                     </div>
                   </td>
@@ -264,14 +269,16 @@ const MonthlyPage = () => {
                     )}
                   </td>
                   <td className="table-cell">
-                    <button className="btn-primary text-[10px] px-2 py-1" onClick={() => openPayModal(b, c)}>+ Pay</button>
+                    {b.status !== "completed" && (
+                      <button className="btn-primary text-[10px] px-2 py-1" onClick={() => openPayModal(b, c)}>+ Pay</button>
+                    )}
                   </td>
                 </tr>
               ))}
-              {active.length > 0 && monthRows.length === 0 && (
+              {borrowers.length > 0 && monthRows.length === 0 && (
                 <tr><td colSpan={7} className="text-center py-8 text-muted text-sm">No billing cycles this month</td></tr>
               )}
-              {active.length === 0 && (
+              {borrowers.length === 0 && (
                 <tr><td colSpan={7} className="text-center py-8 text-muted text-sm">No borrowers</td></tr>
               )}
             </tbody>
